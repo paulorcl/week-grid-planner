@@ -5,11 +5,14 @@
  * `DRAGDEBUG` in view.ts and main.ts (`grep -rn DRAGDEBUG src`), and drop the
  * 0.3.27 CHANGELOG entry. Nothing else depends on it.
  *
- * It only observes — it never changes how dragging behaves. Events are kept
- * in memory (ring buffer) and only recorded while a drag is in progress, plus
- * a few seconds after it ends (to catch the board settling after the drop).
- * The buffer is written to `drag-debug.log` in the plugin's own folder a few
- * seconds after the last event (one write per drag, never per event), and the
+ * It only observes — it never changes how the board behaves. Events are kept
+ * in memory (ring buffer) and only recorded in two situations: while a drag is
+ * in progress (plus a few seconds after it, to catch the board settling after
+ * the drop), and for a couple of seconds after any press on a card — pointer
+ * down / up / cancel, the click, and whatever the board does in response
+ * (renders, animations). The second one is for "I clicked and nothing
+ * happened" bugs. The buffer is written to `drag-debug.log` in the plugin's
+ * own folder a few seconds after the last event (never per event), and the
  * "Copy drag debug log (temporary)" command puts it on the clipboard.
  */
 import { apiVersion, App, Notice, Platform, Plugin } from "obsidian";
@@ -18,6 +21,8 @@ const MAX_EVENTS = 1500;
 const FLUSH_DELAY_MS = 3000;
 /** How long after dragend events are still recorded (covers the +2.5 s state snapshot). */
 const POST_DRAG_WINDOW_MS = 7000;
+/** How long events keep being recorded after a press on a card: the click, the re-render it causes, and the animation after that. */
+const PRESS_WINDOW_MS = 2500;
 
 let appRef: App | null = null;
 let logPath = "";
@@ -26,7 +31,17 @@ const events: string[] = [];
 let t0 = performance.now();
 let dragging = false;
 let activeUntil = 0;
+let pressWindowUntil = 0;
 let renderSeq = 0;
+
+// The press currently in progress (pointerdown seen, pointerup/cancel not yet).
+let pressTarget: Element | null = null;
+let pressAt = 0;
+let pressX = 0;
+let pressY = 0;
+// Which card the pointer is over, and since when — a click right after entering a card can beat the hover-only ✓/⋮ buttons into existence.
+let hoveredCard: Element | null = null;
+let hoveredCardSince = 0;
 let flushTimer: number | undefined;
 
 /** Short description of a DOM node for the log, e.g. "div.wgp-card". */
@@ -55,6 +70,94 @@ export function dragDebugInit(plugin: Plugin, pluginDir: string | undefined, plu
 			under: elLabel(document.elementFromPoint(ev.clientX, ev.clientY)),
 		});
 	});
+
+	// Presses, releases and clicks on cards. Capture phase, so the log still sees them when a
+	// card's own handler calls stopPropagation() (the ✓ / ⋮ buttons and the card text all do).
+	plugin.registerDomEvent(
+		window,
+		"pointerover",
+		(ev) => {
+			const card = ev.target instanceof Element ? ev.target.closest(".wgp-card") : null;
+			if (card !== hoveredCard) {
+				hoveredCard = card;
+				hoveredCardSince = performance.now();
+			}
+		},
+		true,
+	);
+	plugin.registerDomEvent(
+		window,
+		"pointerdown",
+		(ev) => {
+			const card = ev.target instanceof Element ? ev.target.closest(".wgp-card") : null;
+			if (!(ev.target instanceof Element) || !card) return;
+			const now = performance.now();
+			if (!dragging && now > activeUntil && now > pressWindowUntil) {
+				// A fresh press with nothing else being recorded: start a new block with its own clock.
+				t0 = now;
+				events.push(`--- ${new Date().toISOString()} (press) ---`);
+			}
+			pressWindowUntil = now + PRESS_WINDOW_MS;
+			pressTarget = ev.target;
+			pressAt = now;
+			pressX = ev.clientX;
+			pressY = ev.clientY;
+			const completeBtn = card.querySelector(".wgp-card-complete");
+			dbg("pointerdown", {
+				on: elLabel(ev.target),
+				card: cardLabel(card),
+				pointer: ev.pointerType,
+				button: ev.button,
+				x: Math.round(ev.clientX),
+				y: Math.round(ev.clientY),
+				msSincePointerEnteredCard: hoveredCard === card ? Math.round(now - hoveredCardSince) : null,
+				completeButtonShown: completeBtn ? getComputedStyle(completeBtn).display !== "none" : null,
+			});
+		},
+		true,
+	);
+	plugin.registerDomEvent(
+		window,
+		"pointerup",
+		(ev) => {
+			if (pressTarget === null) return;
+			dbg("pointerup", {
+				on: elLabel(ev.target),
+				sameElementAsPress: ev.target === pressTarget,
+				pressedElementStillInDom: pressTarget.isConnected,
+				heldMs: Math.round(performance.now() - pressAt),
+				movedPx: Math.round(Math.hypot(ev.clientX - pressX, ev.clientY - pressY)),
+			});
+			pressTarget = null;
+		},
+		true,
+	);
+	plugin.registerDomEvent(
+		window,
+		"pointercancel",
+		() => {
+			if (pressTarget === null) return;
+			// Fires when the browser takes the gesture over — typically a native drag starting.
+			dbg("pointercancel (browser took over the press)", {
+				heldMs: Math.round(performance.now() - pressAt),
+				pressedElementStillInDom: pressTarget.isConnected,
+			});
+			pressTarget = null;
+		},
+		true,
+	);
+	plugin.registerDomEvent(
+		window,
+		"click",
+		(ev) => {
+			dbg("click", {
+				on: elLabel(ev.target),
+				button: ev.button,
+				mods: [ev.ctrlKey && "ctrl", ev.shiftKey && "shift", ev.metaKey && "meta", ev.altKey && "alt"].filter(Boolean).join("+"),
+			});
+		},
+		true,
+	);
 	logPath = pluginDir ? `${pluginDir}/drag-debug.log` : "";
 	header = `Week Grid Planner drag debug log — plugin ${pluginVersion}, Obsidian API ${apiVersion}, ${
 		Platform.isMobile ? "mobile" : "desktop"
@@ -86,9 +189,12 @@ export function dbg(event: string, data?: Record<string, unknown>): void {
 	const now = performance.now();
 	if (event === "dragstart") {
 		dragging = true;
-		t0 = now;
-		events.push(`--- ${new Date().toISOString()} ---`);
-	} else if (!dragging && now > activeUntil) {
+		// A drag that began with a press on a card keeps that press's clock and block.
+		if (now > pressWindowUntil) {
+			t0 = now;
+			events.push(`--- ${new Date().toISOString()} ---`);
+		}
+	} else if (!dragging && now > activeUntil && now > pressWindowUntil) {
 		return;
 	}
 

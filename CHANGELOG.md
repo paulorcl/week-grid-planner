@@ -2,6 +2,21 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.3.32]
+### Added
+- **First-run setup.** On a fresh install (no saved plugin data) a setup window opens once Obsidian has loaded, before anything is generated or logged. One page, four sections: the masters and tasks folders; the activity log (on/off, a folder and a note name, with the `.md` added for you); tag and property names; and an optional Base for the grid. Folder fields use Obsidian's own folder suggester, the same as the Settings folder controls, and each has a **Create** button that is only enabled while the folder doesn't exist yet — nothing is created until you click it or Finish. "Skip for now" (or closing the window) keeps the defaults and doesn't show it again. Installs that already have saved data never see it
+- The **Base** option creates a `.base` file with the Week Grid Planner view, filtered to the tasks folder (without a filter the grid shows every note in the vault), and opens it. An existing file with that name is left untouched
+- Tag and property names can be chosen in the setup only while the chosen folders contain no notes yet; otherwise that section is greyed out and points to Settings, where the existing migration flow applies
+- New command **Run first-time setup…** to open the same window again (the Base option starts switched off there). Finishing it writes an entry to the activity log, which also confirms that the log location works
+- The setup warns when the Bases core plugin is turned off (previously only a console warning)
+### Fixed
+- The "Log note path" setting now rejects a path that doesn't end in `.md` (a path without it created a file with no extension) or whose folder doesn't exist (logging then failed with only a console error)
+- The first-run notice now points to the new setup command
+
+## [0.3.31]
+### Changed
+- Temporary debug log (no behavior change): besides drags, it now also records the pointer down / up / cancel and the click for any press on a card, plus the board's reaction (renders, animations) for 2.5 s afterwards, to find out why a click on ✓ sometimes does nothing. Each press records which element was pressed, how long the pointer had been over the card, whether the ✓ button was already shown, how far the pointer moved, whether the pressed element was still in the page at release, and whether the ✓ / ⋮ handlers actually ran. Clicks outside a press window are not recorded
+
 ## [0.3.30]
 ### Added
 - **Multi-select.** Ctrl+click (Cmd+click on macOS) toggles a card in the selection and Shift+click adds the range from the last clicked card within the same list; selected cards get an outline. Dragging any selected card moves all of them: they are all lifted out together (the drag image shows a count badge) and land together at the placeholder, in their current board order (day first, then position), whichever days they came from. Dragging a card that is not selected moves only that card. Esc, or a click on empty board space, clears the selection, and the selection only ever holds cards that are on screen (changing week or a note disappearing drops it). A multi-card drop is written as one batch — all dates, one reorder of the destination list, then the file renames — so the board re-renders once

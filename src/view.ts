@@ -676,12 +676,14 @@ export class WeekGridView extends BasesView {
 		const moveBtn = cardEl.createEl("button", { cls: "wgp-card-move clickable-icon", text: "⋮" });
 		moveBtn.onclick = (ev) => {
 			ev.stopPropagation();
+			dbg("⋮ handler ran", { card: cardLabel(cardEl) }); // DRAGDEBUG
 			this.openMoveMenu(ev, file, currentList, index);
 		};
 
 		const completeBtn = cardEl.createEl("button", { cls: "wgp-card-complete clickable-icon", text: "✓" });
 		completeBtn.onclick = (ev) => {
 			ev.stopPropagation();
+			dbg("✓ handler ran", { card: cardLabel(cardEl), statusWhenRendered: String(fm[statusKey]) }); // DRAGDEBUG
 			void this.app.fileManager.processFrontMatter(file, (currentFm: Frontmatter) => {
 				if (currentFm[statusKey] === STATUS_DONE) {
 					// Unmarking goes back to explicit "pending", not to the field

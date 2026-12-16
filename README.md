@@ -27,7 +27,7 @@ Inspired by the [Tweek](https://tweek.so/) planner app. Not affiliated with it.
 	- `cancelled`
 	- `deleted` (a soft delete that hides the card but keeps the note).
 - **Masters** are notes in your masters folder (default `Masters`) that describe a recurring task with an `rrule`. The plugin generates one note per occurrence into the tasks folder for the next *N* days (default 14). Editing a master never touches occurrences that were already generated.
-- **Folders are never created automatically.** You choose them in the settings; the plugin warns if one is missing.
+- **Folders are never created behind your back.** The first-run setup (or the settings) lets you choose them, and a folder is only created when you click **Create**; the plugin warns if one is missing.
 - Property names and the note tag are configurable. Renames run as an explicit "Apply…" migration that shows what will change before anything is rewritten.
 
 ## Using the grid
@@ -47,6 +47,7 @@ Inspired by the [Tweek](https://tweek.so/) planner app. Not affiliated with it.
 - Check for duplicate master IDs…
 - Add tags to existing notes…
 - Generate note templates…
+- Run first-time setup…
 
 ## Installation
 
@@ -55,6 +56,10 @@ Inspired by the [Tweek](https://tweek.so/) planner app. Not affiliated with it.
 1. Install the **BRAT** community plugin.
 2. In BRAT, choose *Add beta plugin* and enter this repository's address.
 3. BRAT installs the latest release and can keep it updated, on desktop and mobile.
+
+### First-time setup
+
+On a fresh install the plugin opens a setup window once: choose the masters and tasks folders, decide whether to keep an activity log and where, optionally pick a tag and property prefix, and let it create a Base file for the grid. You can skip it, and run it again from the command palette (*Run first-time setup…*).
 
 ### Manually
 

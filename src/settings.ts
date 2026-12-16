@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, SettingDefinitionItem, SettingGroupItem } from "obsidian";
+import { App, PluginSettingTab, SettingDefinitionItem, SettingGroupItem, TFolder } from "obsidian";
 import { CleanupInterval } from "./cleanup";
 import { ColorPaletteEntry } from "./color-utils";
 import { ColorPaletteModal } from "./color-palette-modal";
@@ -6,6 +6,7 @@ import { CANONICAL_FIELDS, DEFAULT_FIELD_NAMES, FieldNameMap, prefixedFieldName 
 import { FieldRenameModal } from "./field-rename-modal";
 import { Key, t } from "./i18n";
 import type WeekGridPlannerPlugin from "./main";
+import { checkLogPath, parentFolder } from "./setup-utils";
 import { TagRenameModal } from "./tag-rename-modal";
 
 export type CardColorStyle = "side-border" | "fill" | "tweek";
@@ -78,6 +79,12 @@ export interface WeekGridPlannerSettings {
 	activityLogEnabled: boolean;
 	/** Vault path of the activity log note. Only meaningful while activityLogEnabled is true. */
 	activityLogPath: string;
+	/**
+	 * Internal, not shown in the settings UI. False on a fresh install until
+	 * the first-run setup has been finished or dismissed; installs that
+	 * predate the setup are treated as completed (see loadSettings()).
+	 */
+	setupCompleted: boolean;
 }
 
 export const DEFAULT_SETTINGS: WeekGridPlannerSettings = {
@@ -102,6 +109,7 @@ export const DEFAULT_SETTINGS: WeekGridPlannerSettings = {
 	templateFolder: "",
 	activityLogEnabled: true,
 	activityLogPath: "Week Grid Planner Log.md",
+	setupCompleted: false,
 };
 
 /** Canonical field name, as used in `fieldNames` / `pendingFieldNames`. */
@@ -165,6 +173,18 @@ export class WeekGridPlannerSettingTab extends PluginSettingTab {
 		if (VIEW_REFRESH_KEYS.has(key)) this.plugin.refreshAllViews();
 		// The log-path field greys out with the toggle; this re-evaluates `disabled` in place.
 		if (key === "activityLogEnabled") this.refreshDomState();
+	}
+
+	/** The log note must be a .md file in a folder that already exists — the plugin never creates folders. */
+	private validateLogPath(value: string): string | undefined {
+		const problem = checkLogPath(value);
+		if (problem === "empty") return t("settings.validate.empty");
+		if (problem === "extension") return t("settings.validate.logExtension");
+		const folder = parentFolder(value.trim());
+		if (folder && !(this.app.vault.getAbstractFileByPath(folder) instanceof TFolder)) {
+			return t("settings.validate.logFolderMissing", { folder });
+		}
+		return undefined;
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
@@ -245,7 +265,7 @@ export class WeekGridPlannerSettingTab extends PluginSettingTab {
 							type: "text",
 							key: "activityLogPath",
 							placeholder: "Week Grid Planner Log.md",
-							validate: requireText,
+							validate: (value: string) => this.validateLogPath(value),
 							disabled: () => !this.plugin.settings.activityLogEnabled,
 						},
 					},

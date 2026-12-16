@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, WeekGridPlannerSettings, WeekGridPlannerSettingTab } 
 import { backfillTag, countUntagged } from "./tag-backfill";
 import { tagFor, TagConfig } from "./tag-config";
 import { ConfirmModal } from "./confirm-modal";
+import { SetupModal } from "./setup-modal";
 import { TemplateGeneratorModal } from "./template-generator-modal";
 import { WEEK_GRID_VIEW_TYPE, WeekGridView } from "./view";
 import { t } from "./i18n";
@@ -59,6 +60,9 @@ export default class WeekGridPlannerPlugin extends Plugin {
 	 */
 	activeViews = new Set<WeekGridView>();
 
+	/** False when the Bases core plugin is off (registerBasesView failed) — the first-run setup warns about it. */
+	basesAvailable = false;
+
 	refreshAllViews(): void {
 		for (const view of this.activeViews) view.refresh();
 	}
@@ -74,6 +78,7 @@ export default class WeekGridPlannerPlugin extends Plugin {
 			icon: "lucide-calendar-days",
 			factory: (controller, containerEl) => new WeekGridView(controller, containerEl, this),
 		});
+		this.basesAvailable = registered;
 		if (!registered) {
 			console.warn("Week Grid Planner: the Bases feature isn't enabled in this vault.");
 		}
@@ -83,6 +88,12 @@ export default class WeekGridPlannerPlugin extends Plugin {
 			name: "Copy drag debug log (temporary)", // DRAGDEBUG
 			callback: () => void dragDebugCopy(), // DRAGDEBUG
 		}); // DRAGDEBUG
+
+		this.addCommand({
+			id: "run-setup",
+			name: t("command.runSetup"),
+			callback: () => new SetupModal(this.app, this, false).open(),
+		});
 
 		this.addCommand({
 			id: "generate-occurrences-now",
@@ -128,9 +139,16 @@ export default class WeekGridPlannerPlugin extends Plugin {
 
 		// Sequenced on purpose: generation should complete before the
 		// conflict check runs, so a master note created moments ago is
-		// already accounted for.
+		// already accounted for. On a fresh install the first-run setup
+		// goes first, so nothing is generated or logged before the person
+		// has chosen their folders and log location.
 		this.app.workspace.onLayoutReady(() => {
 			void (async () => {
+				if (!this.settings.setupCompleted) {
+					const setup = new SetupModal(this.app, this, true);
+					setup.open();
+					await setup.closed;
+				}
 				await this.generateOccurrencesWithNotice(false);
 				await this.autoDeleteOldTasks();
 				await this.checkMasterConflicts(false);
@@ -281,6 +299,12 @@ export default class WeekGridPlannerPlugin extends Plugin {
 	async loadSettings() {
 		const data = ((await this.loadData()) ?? {}) as Partial<WeekGridPlannerSettings>;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+		// Saved data without the flag means an install from before the
+		// first-run setup existed: it has already been configured by hand.
+		// Only a truly fresh install (no saved data at all) gets the setup.
+		if (!("setupCompleted" in data)) {
+			this.settings.setupCompleted = Object.keys(data).length > 0;
+		}
 		// Upgrading from a version that had `noteTag` but no `pendingNoteTag`
 		// yet: seed the pending fields from the active tag, not the default
 		// fallback, so Settings shows what was already configured instead of
