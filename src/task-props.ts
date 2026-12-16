@@ -142,3 +142,8 @@ export function toColorInputValue(hex: string): string {
 	const digits = match[1].length === 3 ? match[1].split("").map((c) => c + c).join("") : match[1];
 	return `#${digits.toLowerCase()}`;
 }
+
+/** Whether a click on a card opens the popup: the main setting, and on mobile also the mobile-only one. */
+export function popupEnabled(openTaskPopup: boolean, openTaskPopupMobile: boolean, isMobile: boolean): boolean {
+	return openTaskPopup && (!isMobile || openTaskPopupMobile);
+}

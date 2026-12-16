@@ -81,6 +81,8 @@ export interface WeekGridPlannerSettings {
 	activityLogPath: string;
 	/** Clicking a card opens the task popup instead of the note. On by default (opt-out). */
 	openTaskPopup: boolean;
+	/** On mobile the popup also needs this (and `openTaskPopup`). On by default; ignored on desktop. */
+	openTaskPopupMobile: boolean;
 	/**
 	 * Internal, not shown in the settings UI. False on a fresh install until
 	 * the first-run setup has been finished or dismissed; installs that
@@ -112,6 +114,7 @@ export const DEFAULT_SETTINGS: WeekGridPlannerSettings = {
 	activityLogEnabled: true,
 	activityLogPath: "Week Grid Planner Log.md",
 	openTaskPopup: true,
+	openTaskPopupMobile: true,
 	setupCompleted: false,
 };
 
@@ -282,6 +285,16 @@ export class WeekGridPlannerSettingTab extends PluginSettingTab {
 						name: t("settings.openTaskPopup.name"),
 						desc: t("settings.openTaskPopup.desc"),
 						control: { type: "toggle", key: "openTaskPopup" },
+					},
+					{
+						// Greyed out, never hidden, while the popup is off altogether.
+						name: t("settings.openTaskPopupMobile.name"),
+						desc: t("settings.openTaskPopupMobile.desc"),
+						control: {
+							type: "toggle",
+							key: "openTaskPopupMobile",
+							disabled: () => !this.plugin.settings.openTaskPopup,
+						},
 					},
 					{
 						name: t("settings.cardColorStyle.name"),

@@ -495,6 +495,10 @@
 /* Task popup */
 .wgp-task-modal {
 	max-width: 92vw;
+}
+
+/* On mobile Obsidian sizes modals itself; only desktop gets a fixed width. */
+body:not(.is-mobile) .wgp-task-modal {
 	width: 560px;
 }
 

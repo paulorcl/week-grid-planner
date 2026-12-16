@@ -4,6 +4,7 @@ import {
 	Keymap,
 	Menu,
 	Notice,
+	Platform,
 	QueryController,
 	TFile,
 	TFolder,
@@ -16,6 +17,7 @@ import { tagFor } from "./tag-config";
 import { ColorResolver, resolveColor } from "./color-utils";
 import { ConfirmModal } from "./confirm-modal";
 import { TaskModal } from "./task-modal";
+import { popupEnabled } from "./task-props";
 import { t } from "./i18n";
 import { writeLog } from "./logger";
 import { insertPaths, rangeBetween } from "./multi-select";
@@ -661,7 +663,8 @@ export class WeekGridView extends BasesView {
 				return;
 			}
 			this.clearSelection();
-			if (this.plugin.settings.openTaskPopup) {
+			const { openTaskPopup, openTaskPopupMobile } = this.plugin.settings;
+			if (popupEnabled(openTaskPopup, openTaskPopupMobile, Platform.isMobile)) {
 				this.openTaskPopup(file);
 				return;
 			}

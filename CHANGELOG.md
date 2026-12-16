@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.4.1]
+### Added
+- New setting **Open tasks in a popup on mobile** (Appearance), on by default. Turn it off to have a tap on a card open the note on phones and tablets while desktop keeps the popup. It only matters while **Open tasks in a popup** is on (greyed out otherwise) and is ignored on desktop
+### Fixed
+- On mobile the task popup no longer forces a fixed width; Obsidian sizes it like its other modals. Desktop keeps the 560 px width
+
 ## [0.4.0]
 ### Added
 - **Task popup.** Clicking a card now opens a window over the grid (like Tweek's) instead of opening the note. It has: the **title** (renames the note, keeping its `— date` suffix; empty or already-taken names are refused and the field reverts); the **date** with a Someday button (moves the card exactly like the card menu's "Move to day…": last in the day, file renamed); the **status** (pending / done / cancelled; any other value the note already has is kept as an option); the **color** (palette swatches, a custom color, or none, which also adds a color to a note that had none); **every other property** of the note, each edited by the type of its value (text, number, checkbox, date, list with add/remove chips; nested values are shown read-only), with a remove button; an **add property** row (name with suggestions from the other tasks, plus a type: text, number, checkbox, date or list); and the note's **body**, shown rendered with an Edit toggle to a plain text box. Footer: Delete, Delete permanently (same confirmation as the card menu) and Open note
