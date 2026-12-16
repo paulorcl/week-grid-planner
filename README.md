@@ -34,6 +34,7 @@ Inspired by the [Tweek](https://tweek.so/) planner app. Not affiliated with it.
 
 - Drag a card to another day, to Someday, or to a new position within a list.
 - Select several cards with **Ctrl+click** (**Cmd+click** on macOS) and **Shift+click** (a range within one list), then drag any selected card to move them all together. **Esc**, or a click on empty space, clears the selection. Middle-click opens a note in a new tab.
+- **Click a card** to open the task popup: edit the title, date (or send it to Someday), status and color, see and edit every property of the note (and add new ones, such as a color the note doesn't have yet), and read or edit its notes, all without leaving the grid. Nothing needs saving: fields are written when you leave them, the notes shortly after you stop typing, and anything pending when the popup closes. Properties the plugin manages itself (`master_id`, `original_date`, `order`) are shown locked. Prefer the old behavior? Turn off **Open tasks in a popup** in the settings and a click opens the note again.
 - Click the **+** strip under a column or an empty space inside a day to add a task inline.
 - The card menu (⋮) can move a card up or down, move it to a day or to Someday, mark it cancelled, delete it (soft) or delete it permanently.
 - Cards can be colored with a raw hex value or with a name from a palette you define in the settings.

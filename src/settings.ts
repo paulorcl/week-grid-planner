@@ -79,6 +79,8 @@ export interface WeekGridPlannerSettings {
 	activityLogEnabled: boolean;
 	/** Vault path of the activity log note. Only meaningful while activityLogEnabled is true. */
 	activityLogPath: string;
+	/** Clicking a card opens the task popup instead of the note. On by default (opt-out). */
+	openTaskPopup: boolean;
 	/**
 	 * Internal, not shown in the settings UI. False on a fresh install until
 	 * the first-run setup has been finished or dismissed; installs that
@@ -109,6 +111,7 @@ export const DEFAULT_SETTINGS: WeekGridPlannerSettings = {
 	templateFolder: "",
 	activityLogEnabled: true,
 	activityLogPath: "Week Grid Planner Log.md",
+	openTaskPopup: true,
 	setupCompleted: false,
 };
 
@@ -275,6 +278,11 @@ export class WeekGridPlannerSettingTab extends PluginSettingTab {
 				type: "group",
 				heading: t("settings.appearanceSection"),
 				items: [
+					{
+						name: t("settings.openTaskPopup.name"),
+						desc: t("settings.openTaskPopup.desc"),
+						control: { type: "toggle", key: "openTaskPopup" },
+					},
 					{
 						name: t("settings.cardColorStyle.name"),
 						desc: t("settings.cardColorStyle.desc"),

@@ -2,6 +2,16 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.4.0]
+### Added
+- **Task popup.** Clicking a card now opens a window over the grid (like Tweek's) instead of opening the note. It has: the **title** (renames the note, keeping its `— date` suffix; empty or already-taken names are refused and the field reverts); the **date** with a Someday button (moves the card exactly like the card menu's "Move to day…": last in the day, file renamed); the **status** (pending / done / cancelled; any other value the note already has is kept as an option); the **color** (palette swatches, a custom color, or none, which also adds a color to a note that had none); **every other property** of the note, each edited by the type of its value (text, number, checkbox, date, list with add/remove chips; nested values are shown read-only), with a remove button; an **add property** row (name with suggestions from the other tasks, plus a type: text, number, checkbox, date or list); and the note's **body**, shown rendered with an Edit toggle to a plain text box. Footer: Delete, Delete permanently (same confirmation as the card menu) and Open note
+- Nothing needs saving: a field is written when you leave it or press Enter, the body about 0.8 s after you stop typing, and anything still pending is written when the popup closes. All writes go through one queue, so a rename, a property edit and a body save can't interleave. Opening and closing the popup without changing anything writes nothing, and saving the body leaves the note's frontmatter exactly as it was (line endings of the note are kept)
+- `master_id`, `original_date`, `order` (and `rrule`) are shown but locked: editing them by hand can detach an occurrence from its master or scramble the order. Properties with their own control (date, status, color) don't repeat in the list, and adding one of those names by hand is refused with a pointer to the control
+- New setting **Open tasks in a popup** (Appearance), **on by default**. Turn it off and a click opens the note as before. Middle-click (open in a new tab) and Ctrl/Cmd+click and Shift+click (selection) behave the same either way
+### Changed
+- Clicking a card now opens the popup rather than the note, unless the setting above is turned off
+- Release workflow: `actions/checkout` and `actions/setup-node` updated to v7 (Node 24 runtime) and the build Node to 24, clearing GitHub's Node 20 deprecation warning
+
 ## [0.3.32]
 ### Added
 - **First-run setup.** On a fresh install (no saved plugin data) a setup window opens once Obsidian has loaded, before anything is generated or logged. One page, four sections: the masters and tasks folders; the activity log (on/off, a folder and a note name, with the `.md` added for you); tag and property names; and an optional Base for the grid. Folder fields use Obsidian's own folder suggester, the same as the Settings folder controls, and each has a **Create** button that is only enabled while the folder doesn't exist yet — nothing is created until you click it or Finish. "Skip for now" (or closing the window) keeps the defaults and doesn't show it again. Installs that already have saved data never see it

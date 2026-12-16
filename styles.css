@@ -491,3 +491,186 @@
 .wgp-setup-status.is-warning {
 	color: var(--text-warning);
 }
+
+/* Task popup */
+.wgp-task-modal {
+	max-width: 92vw;
+	width: 560px;
+}
+
+.wgp-task-title {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-semibold);
+	padding: 0;
+	width: 100%;
+}
+
+.wgp-task-title:focus {
+	box-shadow: none;
+}
+
+.wgp-task-recurring {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-top: var(--size-2-1);
+}
+
+.wgp-task-swatches {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-1);
+	justify-content: flex-end;
+}
+
+.wgp-task-swatch {
+	align-items: center;
+	background: var(--wgp-swatch, var(--background-modifier-border));
+	border: 2px solid transparent;
+	border-radius: 50%;
+	box-shadow: none;
+	display: inline-flex;
+	height: 22px;
+	justify-content: center;
+	padding: 0;
+	width: 22px;
+}
+
+.wgp-task-swatch.is-selected {
+	border-color: var(--text-normal);
+}
+
+.wgp-task-swatch-none {
+	background: var(--background-secondary);
+	color: var(--text-muted);
+}
+
+.wgp-task-swatch-none .svg-icon {
+	height: 12px;
+	width: 12px;
+}
+
+input.wgp-task-swatch-custom {
+	appearance: none;
+	background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+	cursor: pointer;
+	overflow: hidden;
+}
+
+input.wgp-task-swatch-custom.is-selected {
+	background: transparent;
+}
+
+.wgp-task-props {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+}
+
+.wgp-task-prop {
+	align-items: center;
+	display: grid;
+	gap: var(--size-4-2);
+	grid-template-columns: minmax(70px, 28%) 1fr auto;
+}
+
+.wgp-task-prop-key {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}
+
+.wgp-task-prop-value {
+	min-width: 0;
+}
+
+.wgp-task-prop-value input[type="text"],
+.wgp-task-prop-value input[type="date"] {
+	width: 100%;
+}
+
+.wgp-task-prop-value code {
+	font-size: var(--font-ui-smaller);
+	overflow-wrap: anywhere;
+}
+
+.wgp-task-prop-hint {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.wgp-task-prop.is-locked .wgp-task-prop-value input {
+	opacity: 0.6;
+}
+
+.wgp-task-prop-lock {
+	color: var(--text-faint);
+	display: flex;
+}
+
+.wgp-task-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-2);
+	margin-bottom: var(--size-2-2);
+}
+
+.wgp-task-chip {
+	align-items: center;
+	background: var(--background-modifier-hover);
+	border-radius: var(--radius-s);
+	display: inline-flex;
+	font-size: var(--font-ui-small);
+	gap: var(--size-2-2);
+	padding: 0 var(--size-2-3);
+}
+
+.wgp-task-chip-remove {
+	background: transparent;
+	box-shadow: none;
+	height: auto;
+	padding: 0;
+}
+
+.wgp-task-add {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-2);
+}
+
+.wgp-task-add input[type="text"] {
+	flex: 1 1 140px;
+	min-width: 0;
+}
+
+.wgp-task-body textarea {
+	font-family: var(--font-text);
+	min-height: 140px;
+	resize: vertical;
+	width: 100%;
+}
+
+.wgp-task-preview {
+	max-height: 40vh;
+	overflow-y: auto;
+}
+
+.wgp-task-footer {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	justify-content: space-between;
+	margin-top: var(--size-4-4);
+}
+
+.wgp-task-footer-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}

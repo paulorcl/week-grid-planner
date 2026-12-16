@@ -15,6 +15,7 @@ import { CanonicalField, Frontmatter, cachedFrontmatter } from "./fields";
 import { tagFor } from "./tag-config";
 import { ColorResolver, resolveColor } from "./color-utils";
 import { ConfirmModal } from "./confirm-modal";
+import { TaskModal } from "./task-modal";
 import { t } from "./i18n";
 import { writeLog } from "./logger";
 import { insertPaths, rangeBetween } from "./multi-select";
@@ -660,6 +661,10 @@ export class WeekGridView extends BasesView {
 				return;
 			}
 			this.clearSelection();
+			if (this.plugin.settings.openTaskPopup) {
+				this.openTaskPopup(file);
+				return;
+			}
 			void this.app.workspace.openLinkText(file.path, "", false);
 		});
 		// Ctrl/Cmd+click no longer opens a new tab (it selects), so the middle button does that instead.
@@ -852,6 +857,26 @@ export class WeekGridView extends BasesView {
 		menu.showAtMouseEvent(ev);
 	}
 
+	/** Opens the task popup (title, date, status, color, properties, notes) for a card. */
+	private openTaskPopup(file: TFile) {
+		new TaskModal(this.app, this.plugin, file, {
+			setDate: (target, isoDate) => this.setTaskDate(target, isoDate),
+			hardDelete: (target, onDeleted) => this.hardDelete(target, onDeleted),
+		}).open();
+	}
+
+	/** Moves one task to a day (last in the list, like the "Move to day…" menu) or to Someday (date removed). */
+	private async setTaskDate(file: TFile, isoDate: string | null) {
+		if (isoDate) {
+			await this.moveTaskToDate(file.path, isoDate, Number.MAX_SAFE_INTEGER);
+			return;
+		}
+		const dateKey = this.key("date");
+		await this.app.fileManager.processFrontMatter(file, (currentFm: Frontmatter) => {
+			delete currentFm[dateKey];
+		});
+	}
+
 	/** Second menu, with the week's days + Someday — opened from "Move to day…". */
 	private openChooseDayMenu(ev: MouseEvent, file: TFile) {
 		const menu = new Menu();
@@ -882,8 +907,11 @@ export class WeekGridView extends BasesView {
 	 * how you force an occurrence to be recreated (e.g. after changing the
 	 * color on the master).
 	 */
-	private hardDelete(file: TFile) {
-		const removeFile = () => void this.doHardDelete(file);
+	private hardDelete(file: TFile, onDeleted?: () => void) {
+		const removeFile = () =>
+			void this.doHardDelete(file).then((deleted) => {
+				if (deleted && onDeleted) onDeleted();
+			});
 
 		if (!this.plugin.settings.confirmHardDelete) {
 			removeFile();
@@ -898,7 +926,8 @@ export class WeekGridView extends BasesView {
 		).open();
 	}
 
-	private async doHardDelete(file: TFile) {
+	/** Resolves true if the note was removed. */
+	private async doHardDelete(file: TFile): Promise<boolean> {
 		const path = file.path;
 		try {
 			await this.app.fileManager.trashFile(file);
@@ -909,6 +938,7 @@ export class WeekGridView extends BasesView {
 				"Deleted note permanently (manual)",
 				{ details: [path] },
 			);
+			return true;
 		} catch (error) {
 			console.error(`Week Grid Planner: failed to permanently delete "${path}".`, error);
 			await writeLog(
@@ -918,6 +948,7 @@ export class WeekGridView extends BasesView {
 				"Failed to delete note permanently (manual)",
 				{ severity: "error", details: [path] },
 			);
+			return false;
 		}
 	}
 
