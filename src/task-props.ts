@@ -114,36 +114,36 @@ export function replaceBody(content: string, newBody: string): string {
 	return head ? `${head}${eol}${body}${eol}` : `${body}${eol}`;
 }
 
-/** Statuses the popup offers; a value outside them (e.g. `deleted`) is kept as an extra option so opening and closing never changes it. */
-export function statusOptions(current: unknown): string[] {
-	const base = [STATUS_PENDING, STATUS_DONE, STATUS_CANCELLED];
-	return typeof current === "string" && current && !base.includes(current) ? [...base, current] : base;
-}
-
-/** Which swatch matches the note's color value: a palette entry (by name, or by its hex), a custom hex, or none. */
-export type ColorSelection = { kind: "none" } | { kind: "palette"; name: string } | { kind: "custom"; hex: string };
-
-export function colorSelection(value: unknown, palette: ColorPaletteEntry[]): ColorSelection {
-	if (typeof value !== "string" || !value.trim()) return { kind: "none" };
-	const trimmed = value.trim();
-	const byName = palette.find((entry) => entry.name === trimmed);
-	if (byName) return { kind: "palette", name: byName.name };
-	if (trimmed.startsWith("#")) {
-		const byHex = palette.find((entry) => entry.hex.toLowerCase() === trimmed.toLowerCase());
-		return byHex ? { kind: "palette", name: byHex.name } : { kind: "custom", hex: trimmed };
-	}
-	return { kind: "none" }; // a name the palette doesn't know: no color is applied, same as the card
-}
-
-/** `#abc` / `#aabbcc` -> `#AABBCC` for `<input type="color">`; anything else falls back to black. */
-export function toColorInputValue(hex: string): string {
-	const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-	if (!match) return "#000000";
-	const digits = match[1].length === 3 ? match[1].split("").map((c) => c + c).join("") : match[1];
-	return `#${digits.toLowerCase()}`;
-}
-
 /** Whether a click on a card opens the popup: the main setting, and on mobile also the mobile-only one. */
 export function popupEnabled(openTaskPopup: boolean, openTaskPopupMobile: boolean, isMobile: boolean): boolean {
 	return openTaskPopup && (!isMobile || openTaskPopupMobile);
+}
+
+/** Result of reading the color field: a value to store (null = remove the color), or not valid. */
+export type ColorInput = { ok: true; value: string | null } | { ok: false };
+
+/** Text typed in the color field -> what to store: a hex code (normalized to upper case), a palette name (canonical spelling), or nothing for an empty field. */
+export function parseColorInput(text: string, palette: ColorPaletteEntry[]): ColorInput {
+	const trimmed = text.trim();
+	if (!trimmed) return { ok: true, value: null };
+	if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed)) return { ok: true, value: trimmed.toUpperCase() };
+	const byName = palette.find((entry) => entry.name.toLowerCase() === trimmed.toLowerCase());
+	return byName ? { ok: true, value: byName.name } : { ok: false };
+}
+
+/** Palette entries whose name contains what was typed (all of them for an empty field; none while a hex code is being typed). */
+export function filterPalette(text: string, palette: ColorPaletteEntry[]): ColorPaletteEntry[] {
+	const needle = text.trim().toLowerCase();
+	if (needle.startsWith("#")) return [];
+	return palette.filter((entry) => entry.name.toLowerCase().includes(needle));
+}
+
+/** The check button: done -> back to explicit pending (like the card), anything else -> done. */
+export function toggleDoneStatus(current: unknown): string {
+	return current === STATUS_DONE ? STATUS_PENDING : STATUS_DONE;
+}
+
+/** "Cancel task" / "Restore task": cancelled -> pending, anything else -> cancelled. */
+export function toggleCancelledStatus(current: unknown): string {
+	return current === STATUS_CANCELLED ? STATUS_PENDING : STATUS_CANCELLED;
 }

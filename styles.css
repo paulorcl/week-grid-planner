@@ -502,83 +502,235 @@ body:not(.is-mobile) .wgp-task-modal {
 	width: 560px;
 }
 
-.wgp-task-title {
+.wgp-task {
+	position: relative;
+}
+
+.wgp-task button {
+	cursor: pointer;
+}
+
+.wgp-task-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.wgp-task-header {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2) var(--size-4-3);
+	padding-right: var(--size-4-8);
+}
+
+/* The date input is stretched invisibly over the chip so a tap opens the native picker. */
+.wgp-task-datechip {
+	align-items: center;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 999px;
+	cursor: pointer;
+	display: inline-flex;
+	gap: var(--size-4-2);
+	min-height: 32px;
+	padding: 0 var(--size-4-3);
+	position: relative;
+}
+
+.wgp-task-datechip-icon {
+	display: flex;
+}
+
+.wgp-task-datechip-icon .svg-icon {
+	height: 16px;
+	width: 16px;
+}
+
+.wgp-task-dateinput {
+	cursor: pointer;
+	height: 100%;
+	inset: 0;
+	opacity: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.wgp-task-someday {
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	padding: 0 var(--size-2-3);
+}
+
+.wgp-task-someday:disabled {
+	opacity: 0.4;
+}
+
+.wgp-task-recurring {
+	align-items: center;
+	color: var(--text-muted);
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	font-size: var(--font-ui-smaller);
+	gap: var(--size-2-1);
+}
+
+.wgp-task-recurring-icon {
+	display: flex;
+	margin-right: var(--size-2-1);
+}
+
+.wgp-task-recurring-icon .svg-icon {
+	height: 14px;
+	width: 14px;
+}
+
+/* Title bar: colored like the board's cards (side border, fill or a tweek pill). */
+.wgp-task-titlebar {
+	--wgp-color: var(--interactive-accent);
+	align-items: center;
+	border-radius: var(--radius-s);
+	display: flex;
+	gap: var(--size-4-3);
+	margin-top: var(--size-4-3);
+	min-height: 48px;
+}
+
+.wgp-task-style-side-border {
+	border-left: 3px solid var(--wgp-color);
+	padding-left: var(--size-4-3);
+}
+
+.wgp-task-style-fill.wgp-has-color {
+	background: var(--wgp-color);
+	color: var(--wgp-color-text, inherit);
+	padding-left: var(--size-4-3);
+}
+
+.wgp-task-style-fill.wgp-has-color .wgp-task-done,
+.wgp-task-style-fill.wgp-has-color .wgp-task-title {
+	color: var(--wgp-color-text, inherit);
+}
+
+.wgp-task-title-wrap {
+	flex: 1;
+	min-width: 0;
+}
+
+.wgp-task-style-tweek .wgp-task-title-wrap {
+	flex: 0 1 auto;
+	margin-right: auto;
+	max-width: 100%;
+}
+
+/* Fully rounded on both sides, whatever the title's height. */
+.wgp-task-style-tweek.wgp-has-color .wgp-task-title-wrap {
+	background: var(--wgp-color);
+	border-radius: 999px;
+	color: var(--wgp-color-text, inherit);
+	padding: 0 var(--size-4-4);
+}
+
+.wgp-task-style-tweek.wgp-has-color .wgp-task-title {
+	color: var(--wgp-color-text, inherit);
+}
+
+input.wgp-task-title {
 	background: transparent;
 	border: none;
 	box-shadow: none;
 	font-size: var(--font-ui-large);
-	font-weight: var(--font-semibold);
+	font-weight: var(--font-bold);
+	max-width: 100%;
 	padding: 0;
 	width: 100%;
 }
 
-.wgp-task-title:focus {
+input.wgp-task-title:focus {
 	box-shadow: none;
 }
 
-.wgp-task-recurring {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
-	margin-top: var(--size-2-1);
+.wgp-task-done.clickable-icon {
+	color: var(--text-faint);
+	font-size: 22px;
+	height: 40px;
+	width: 40px;
 }
 
-.wgp-task-swatches {
+.wgp-task-done.clickable-icon.is-done {
+	color: var(--interactive-accent);
+}
+
+.wgp-task-titlebar.is-done input.wgp-task-title {
+	color: var(--text-faint);
+	text-decoration: line-through;
+}
+
+.wgp-task-titlebar.is-cancelled-strike input.wgp-task-title {
+	text-decoration: line-through;
+}
+
+.wgp-task-titlebar.is-cancelled-red input.wgp-task-title {
+	color: var(--text-error);
+}
+
+.wgp-task-rule {
+	border: none;
+	border-top: 1px solid var(--background-modifier-border);
+	margin: var(--size-4-3) 0;
+}
+
+.wgp-task-body textarea {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	font-family: var(--font-text);
+	min-height: 84px;
+	padding: 0;
+	resize: none;
+	width: 100%;
+}
+
+.wgp-task-body textarea:focus {
+	box-shadow: none;
+}
+
+.wgp-task-preview {
+	cursor: text;
+	max-height: 40vh;
+	min-height: 40px;
+	overflow-y: auto;
+}
+
+.wgp-task-section-head {
 	align-items: center;
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-1);
-	justify-content: flex-end;
+	justify-content: space-between;
+	margin-top: var(--size-4-3);
 }
 
-.wgp-task-swatch {
-	align-items: center;
-	background: var(--wgp-swatch, var(--background-modifier-border));
-	border: 2px solid transparent;
-	border-radius: 50%;
-	box-shadow: none;
-	display: inline-flex;
-	height: 22px;
-	justify-content: center;
-	padding: 0;
-	width: 22px;
-}
-
-.wgp-task-swatch.is-selected {
-	border-color: var(--text-normal);
-}
-
-.wgp-task-swatch-none {
-	background: var(--background-secondary);
+.wgp-task-count {
 	color: var(--text-muted);
-}
-
-.wgp-task-swatch-none .svg-icon {
-	height: 12px;
-	width: 12px;
-}
-
-input.wgp-task-swatch-custom {
-	appearance: none;
-	background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-	cursor: pointer;
-	overflow: hidden;
-}
-
-input.wgp-task-swatch-custom.is-selected {
-	background: transparent;
+	font-size: var(--font-ui-smaller);
 }
 
 .wgp-task-props {
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-1);
+	margin-top: var(--size-4-2);
 }
 
 .wgp-task-prop {
 	align-items: center;
 	display: grid;
 	gap: var(--size-4-2);
-	grid-template-columns: minmax(70px, 28%) 1fr auto;
+	grid-template-columns: minmax(80px, 28%) 1fr 28px;
 }
 
 .wgp-task-prop-key {
@@ -607,7 +759,8 @@ input.wgp-task-swatch-custom.is-selected {
 }
 
 .wgp-task-prop.is-locked .wgp-task-prop-value input {
-	opacity: 0.6;
+	background: var(--background-secondary);
+	opacity: 0.7;
 }
 
 .wgp-task-prop-lock {
@@ -625,11 +778,11 @@ input.wgp-task-swatch-custom.is-selected {
 .wgp-task-chip {
 	align-items: center;
 	background: var(--background-modifier-hover);
-	border-radius: var(--radius-s);
+	border-radius: 999px;
 	display: inline-flex;
 	font-size: var(--font-ui-small);
 	gap: var(--size-2-2);
-	padding: 0 var(--size-2-3);
+	padding: 0 var(--size-4-2);
 }
 
 .wgp-task-chip-remove {
@@ -637,6 +790,27 @@ input.wgp-task-swatch-custom.is-selected {
 	box-shadow: none;
 	height: auto;
 	padding: 0;
+}
+
+.wgp-task-quiet {
+	align-items: center;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	display: flex;
+	font-size: var(--font-ui-small);
+	gap: var(--size-4-2);
+	margin-top: var(--size-2-2);
+	padding: 0 var(--size-2-2);
+}
+
+.wgp-task-quiet .svg-icon {
+	height: 14px;
+	width: 14px;
+}
+
+.wgp-task-quiet[hidden] {
+	display: none;
 }
 
 .wgp-task-add {
@@ -652,29 +826,138 @@ input.wgp-task-swatch-custom.is-selected {
 	min-width: 0;
 }
 
-.wgp-task-body textarea {
-	font-family: var(--font-text);
-	min-height: 140px;
-	resize: vertical;
+/* Bottom bar: color, open note, more. */
+.wgp-task-bar {
+	border-top: 1px solid var(--background-modifier-border);
+	display: flex;
+	justify-content: space-around;
+	margin-top: var(--size-4-3);
+	padding-top: var(--size-4-2);
+	position: relative;
+}
+
+.wgp-task-bar-btn.clickable-icon {
+	height: 44px;
+	width: 44px;
+}
+
+body.is-mobile .wgp-task-bar-btn.clickable-icon {
+	height: 48px;
+	width: 48px;
+}
+
+.wgp-task-bar-icon {
+	align-items: center;
+	display: inline-flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.wgp-task-color-bar {
+	background: var(--wgp-color, var(--text-faint));
+	border-radius: 2px;
+	height: 3px;
+	width: 14px;
+}
+
+.wgp-task-color-bar.is-empty {
+	background: transparent;
+}
+
+.wgp-task-colorpanel {
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	bottom: calc(100% + var(--size-4-2));
+	box-shadow: var(--shadow-s);
+	display: none;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	left: 0;
+	padding: var(--size-4-3);
+	position: absolute;
+	width: min(320px, 100%);
+	z-index: 1;
+}
+
+.wgp-task-colorpanel.is-open {
+	display: flex;
+}
+
+/* On mobile the panel opens inline above the bar (no popover to clip against the screen edge). */
+body.is-mobile .wgp-task-colorpanel {
+	background: var(--background-secondary);
+	border: none;
+	box-shadow: none;
+	inset: auto;
+	margin-bottom: var(--size-4-2);
+	order: -1;
+	position: static;
 	width: 100%;
 }
 
-.wgp-task-preview {
-	max-height: 40vh;
-	overflow-y: auto;
+body.is-mobile .wgp-task-bar {
+	flex-wrap: wrap;
 }
 
-.wgp-task-footer {
+.wgp-task-colorrow {
 	align-items: center;
 	display: flex;
-	flex-wrap: wrap;
 	gap: var(--size-4-2);
-	justify-content: space-between;
-	margin-top: var(--size-4-4);
 }
 
-.wgp-task-footer-group {
+.wgp-task-colorrow input {
+	flex: 1;
+	min-width: 0;
+}
+
+.wgp-task-colordot {
+	background: var(--wgp-color);
+	border-radius: 50%;
+	flex: none;
+	height: 28px;
+	width: 28px;
+}
+
+.wgp-task-colordot.is-empty {
+	background: transparent;
+	border: 2px dashed var(--background-modifier-border-hover);
+}
+
+.wgp-task-colordot.is-small {
+	height: 16px;
+	width: 16px;
+}
+
+.wgp-task-suggestions {
 	display: flex;
-	flex-wrap: wrap;
+	flex-direction: column;
+}
+
+.wgp-task-suggestion {
+	align-items: center;
+	border-radius: var(--radius-s);
+	cursor: pointer;
+	display: flex;
 	gap: var(--size-4-2);
+	min-height: 32px;
+	padding: 0 var(--size-4-2);
+}
+
+body.is-mobile .wgp-task-suggestion {
+	min-height: 44px;
+}
+
+.wgp-task-suggestion:hover,
+.wgp-task-suggestion.is-active {
+	background: var(--background-modifier-hover);
+}
+
+.wgp-task-suggestion-name {
+	flex: 1;
+}
+
+.wgp-task-suggestion-hex {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
 }

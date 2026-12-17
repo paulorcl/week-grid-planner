@@ -2,6 +2,16 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.5.0]
+### Changed
+- **The task popup has a new, compact layout** (closer to Tweek's). From the top: a **date chip** (tap it for the date picker; a small Someday button sends the task to Someday) and, for a recurring task, a line **Recurring · master ↗ · original date** where the master's name opens the master note (Ctrl/Cmd+click in a new tab; plain text if the master can't be found); the **title with a ✓ button** that marks the task done or pending, like the ✓ on the cards; the **notes**, with no box or heading (rendered; tap to edit, saved as you type); the **editable properties**, with their count; **+ Add property** (the name/type/Add row opens on click); and a **Plugin fields · N** row, collapsed, holding the locked ones (`master_id`, `original_date`, `order`, `rrule`). A bottom bar has three icons: **color**, **open note** and **⋮**
+- **Color is a text field**: type a hex code (`#RRGGBB`, `#RGB` or with alpha) or a palette name; names from your palette are suggested as you type (arrow keys and Enter work too), each with its color dot. An empty field removes the color; anything else is refused and the field reverts. On mobile the panel opens inline above the bar
+- **The chosen color shows on the title row, following your Card color style setting**: a colored side border, a filled row (with contrast text) or a colored pill that is fully rounded on both sides. Done and cancelled tasks look like they do on the cards (strikethrough, and red for cancelled if your setting says so)
+- **⋮ menu** holds Cancel task / Restore task, Delete and Delete permanently, so the destructive actions are no longer big buttons at the bottom. The status dropdown is gone: ✓ and Cancel task cover it (a task with an unusual status keeps it until you use one of them)
+- The title no longer takes keyboard focus when the popup opens (no focus ring, no on-screen keyboard popping up on mobile)
+### Removed
+- Not in the popup anymore: the status dropdown, the color swatches and the Delete / Open note buttons along the bottom (replaced as described above)
+
 ## [0.4.1]
 ### Added
 - New setting **Open tasks in a popup on mobile** (Appearance), on by default. Turn it off to have a tap on a card open the note on phones and tablets while desktop keeps the popup. It only matters while **Open tasks in a popup** is on (greyed out otherwise) and is ignored on desktop
