@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.5.1]
+### Fixed
+- Task popup: the date chip no longer stretches across the row with "Today, 17 Dec" wrapping onto two lines (Obsidian's own date-input styling was pulling the invisible picker input back into the layout). The chip hugs its text again
+- Task popup: "Someday", "+ Add property", "Plugin fields" and the × on list chips are quiet text buttons again, as designed, instead of bordered buttons
+
 ## [0.5.0]
 ### Changed
 - **The task popup has a new, compact layout** (closer to Tweek's). From the top: a **date chip** (tap it for the date picker; a small Someday button sends the task to Someday) and, for a recurring task, a line **Recurring · master ↗ · original date** where the master's name opens the master note (Ctrl/Cmd+click in a new tab; plain text if the master can't be found); the **title with a ✓ button** that marks the task done or pending, like the ✓ on the cards; the **notes**, with no box or heading (rendered; tap to edit, saved as you type); the **editable properties**, with their count; **+ Add property** (the name/type/Add row opens on click); and a **Plugin fields · N** row, collapsed, holding the locked ones (`master_id`, `original_date`, `order`, `rrule`). A bottom bar has three icons: **color**, **open note** and **⋮**

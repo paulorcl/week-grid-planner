@@ -534,10 +534,12 @@ body:not(.is-mobile) .wgp-task-modal {
 	border-radius: 999px;
 	cursor: pointer;
 	display: inline-flex;
+	flex: 0 0 auto;
 	gap: var(--size-4-2);
 	min-height: 32px;
 	padding: 0 var(--size-4-3);
 	position: relative;
+	white-space: nowrap;
 }
 
 .wgp-task-datechip-icon {
@@ -549,24 +551,29 @@ body:not(.is-mobile) .wgp-task-modal {
 	width: 16px;
 }
 
-.wgp-task-dateinput {
+/* Compound selector: Obsidian's own input[type="date"] rules are more specific than a bare class and would pull the input back into the flow, stretching the chip. */
+.wgp-task-datechip input.wgp-task-dateinput {
+	border: none;
 	cursor: pointer;
 	height: 100%;
 	inset: 0;
+	margin: 0;
 	opacity: 0;
+	padding: 0;
 	position: absolute;
 	width: 100%;
 }
 
-.wgp-task-someday {
+.wgp-task button.wgp-task-someday {
 	background: transparent;
+	border: none;
 	box-shadow: none;
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 	padding: 0 var(--size-2-3);
 }
 
-.wgp-task-someday:disabled {
+.wgp-task button.wgp-task-someday:disabled {
 	opacity: 0.4;
 }
 
@@ -785,16 +792,18 @@ input.wgp-task-title:focus {
 	padding: 0 var(--size-4-2);
 }
 
-.wgp-task-chip-remove {
+.wgp-task button.wgp-task-chip-remove {
 	background: transparent;
+	border: none;
 	box-shadow: none;
 	height: auto;
 	padding: 0;
 }
 
-.wgp-task-quiet {
+.wgp-task button.wgp-task-quiet {
 	align-items: center;
 	background: transparent;
+	border: none;
 	box-shadow: none;
 	color: var(--text-muted);
 	display: flex;
@@ -804,12 +813,12 @@ input.wgp-task-title:focus {
 	padding: 0 var(--size-2-2);
 }
 
-.wgp-task-quiet .svg-icon {
+.wgp-task button.wgp-task-quiet .svg-icon {
 	height: 14px;
 	width: 14px;
 }
 
-.wgp-task-quiet[hidden] {
+.wgp-task button.wgp-task-quiet[hidden] {
 	display: none;
 }
 

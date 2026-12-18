@@ -1,6 +1,6 @@
 {
 	"name": "week-grid-planner",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "Local-first weekly planner for Obsidian.",
 	"main": "main.js",
 	"scripts": {
