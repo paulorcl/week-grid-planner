@@ -938,9 +938,13 @@ body.is-mobile .wgp-task-bar {
 	width: 16px;
 }
 
+/* A long palette scrolls inside the panel instead of being cut off by the edges of the popup. */
 .wgp-task-suggestions {
 	display: flex;
 	flex-direction: column;
+	max-height: min(220px, 35vh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }
 
 .wgp-task-suggestion {

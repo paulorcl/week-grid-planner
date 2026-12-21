@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis do Week Grid Planner são registradas aqui.
 
+## [0.5.2]
+### Fixed
+- Task popup: with a long color palette, the suggestions in the color panel were cut off by the edges of the popup. The list now has a maximum height and scrolls (arrow keys keep the highlighted color in view), so every palette color can be reached; typing still filters it
+- Task popup: on mobile the same list is capped and scrolls too, so a long palette doesn't stretch the sheet
+
 ## [0.5.1]
 ### Fixed
 - Task popup: the date chip no longer stretches across the row with "Today, 17 Dec" wrapping onto two lines (Obsidian's own date-input styling was pulling the invisible picker input back into the layout). The chip hugs its text again

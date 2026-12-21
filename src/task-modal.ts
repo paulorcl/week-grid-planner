@@ -820,6 +820,7 @@ export class TaskModal extends Modal {
 	private renderSuggestions(): void {
 		const typed = this.colorInput.value;
 		this.suggestions = filterPalette(typed, this.palette);
+		const scrollTop = this.colorList.scrollTop;
 		this.colorList.empty();
 		const current = this.currentColorText().trim().toLowerCase();
 		this.suggestions.forEach((entry, index) => {
@@ -837,6 +838,9 @@ export class TaskModal extends Modal {
 			option.addEventListener("click", () => this.pickSuggestion(entry));
 		});
 		this.colorInput.setAttr("aria-expanded", String(this.suggestions.length > 0));
+		// Re-rendering resets the list's scroll: put it back, then keep the arrow-key selection in view.
+		this.colorList.scrollTop = scrollTop;
+		if (this.activeSuggestion >= 0) this.colorList.children[this.activeSuggestion]?.scrollIntoView?.({ block: "nearest" });
 
 		// The dot previews what the typed text resolves to; a dashed outline while it doesn't resolve (yet).
 		const parsed = parseColorInput(typed, this.palette);
